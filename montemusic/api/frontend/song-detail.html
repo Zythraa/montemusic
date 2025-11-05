@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="MonteMusic - Song Details" />
+    <link rel="stylesheet" href="css/style.css" />
+    <title>MonteMusic | Song Details</title>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">MonteMusic</div>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="login.html">Sign In</a></li>
+            <li><a href="signup.html">Sign Up</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <div class="song-detail-container">
+            <div class="song-detail-left">
+                <img id="song-cover" src="" alt="Song Cover" class="song-cover" />
+            </div>
+            <div class="song-detail-right">
+                <h1 id="song-title"></h1>
+                <p><strong>Artist:</strong> <span id="song-artist"></span></p>
+                <p><strong>Album:</strong> <span id="song-album"></span></p>
+                <p><strong>Genre:</strong> <span id="song-genre"></span></p>
+                <p><strong>Release Year:</strong> <span id="song-year"></span></p>
+                <button id="play-btn">▶ Play Preview</button>
+                <audio id="audio-player" src="http://localhost/montemusic/upload/ESPRESSO.mp3.mp3"></audio>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 MonteMusic. All rights reserved.</p>
+    </footer>
+
+    <!-- JS -->
+    <script type="module">
+        import { getData } from './js/api.js';
+
+        const songId = localStorage.getItem("songId");
+
+        async function loadSong() {
+            try {
+                const song = await getData(`songs/read_single.php?id=${songId}`);
+                document.getElementById('song-title').innerText = song.title;
+                document.getElementById('song-artist').innerText = song.artist;
+                document.getElementById('song-album').innerText = song.album;
+                document.getElementById('song-genre').innerText = song.genre;
+                document.getElementById('song-year').innerText = song.release_year;
+                document.getElementById('song-cover').src = song.cover_url || 'assets/images/default-cover.png';
+            } catch (err) {
+                console.error(err);
+                alert("Failed to load song details.");
+            }
+        }
+
+        loadSong();
+
+        // Play button to play the local MP3 file
+        const playBtn = document.getElementById("play-btn");
+        const audioPlayer = document.getElementById("audio-player");
+
+        playBtn.addEventListener("click", () => {
+            if (audioPlayer.paused) {
+                audioPlayer.play();
+                playBtn.innerText = "⏸ Pause Preview";
+            } else {
+                audioPlayer.pause();
+                playBtn.innerText = "▶ Play Preview";
+            }
+        });
+    </script>
+</body>
+</html>

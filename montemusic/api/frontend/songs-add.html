@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MonteMusic | Add Song</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav>
+    <div class="logo">MonteMusic</div>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About Us</a></li>
+      <li><a href="faq.html">FAQ</a></li>
+      <li><a href="songs-add.html" class="active">Add Song</a></li>
+      <li><a href="login.html">Sign In</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section class="form-section">
+      <h1>Add New Song</h1>
+
+      <form id="addSongForm">
+        <input type="text" id="title" placeholder="Song Title" required />
+        <input type="text" id="artist" placeholder="Artist Name" required />
+        <input type="text" id="genre" placeholder="Genre" required />
+        <input type="url" id="url" placeholder="Direct Audio URL (mp3/ogg/wav)" required />
+        <div id="add-song-msg" style="color:red; margin-top:5px;"></div>
+        <button type="submit">Add Song</button>
+      </form>
+
+      <p id="add-song-msg" style="color: #ff4c4c; margin-top: 10px;"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 MonteMusic. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const addSongForm = document.getElementById("addSongForm");
+    const addSongMsg = document.getElementById("add-song-msg");
+
+    addSongForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const title = document.getElementById("title").value.trim();
+      const artist = document.getElementById("artist").value.trim();
+      const genre = document.getElementById("genre").value.trim();
+      const urlInput = document.getElementById("url").value.trim();
+
+      // temp userId for testing (replace later with real login)
+      const userId = localStorage.getItem("userId") || 1;
+
+      if (!title || !artist) {
+        addSongMsg.innerText = "Please fill in all required fields.";
+        return;
+      }
+
+      const songData = {
+        title,
+        artist,
+        genre,
+        cover_url: urlInput,
+        user_id: userId
+      };
+
+      try {
+        const response = await fetch("../songs/create.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(songData)
+        });
+
+        const data = await response.json();
+
+        if (data.id) {
+          alert("Song added successfully!");
+          addSongForm.reset();
+          addSongMsg.innerText = "";
+        } else {
+          addSongMsg.innerText = data.message || "Failed to add song.";
+        }
+      } catch (err) {
+        addSongMsg.innerText = "Error connecting to server.";
+        console.error(err);
+      }
+    });
+  </script>
+
+</body>
+</html>

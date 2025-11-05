@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="MonteMusic - Your personal music app" />
+    <link rel="stylesheet" href="css/style.css" />
+    <title>MonteMusic | Home</title>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">MonteMusic</div>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="login.html">Sign In</a></li>
+            <li><a href="signup.html">Sign Up</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <h1>All Songs</h1>
+        <div id="songs-container" class="songs-grid">
+            <!-- Songs will be loaded here by JS -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 MonteMusic. All rights reserved.</p>
+    </footer>
+
+    <!-- JS -->
+<script type="module">
+import { getData } from './js/api.js';
+
+async function loadSongs() {
+    const container = document.getElementById('songs-container');
+    container.innerHTML = "<p>Loading songs...</p>";
+
+    try {
+        const songs = await getData("songs/read.php");
+        if (songs.length === 0) {
+            container.innerHTML = "<p>No songs available.</p>";
+            return;
+        }
+
+        container.innerHTML = ""; // clear loading text
+        songs.forEach(song => {
+            const card = document.createElement('div');
+            card.classList.add('song-card');
+            card.innerHTML = `
+                <img src="${song.cover_url}" alt="${song.title} cover" class="song-cover" />
+                <h3>${song.title}</h3>
+                <p>Artist: ${song.artist}</p>
+                <p>Genre: ${song.genre}</p>
+                <p>Album: ${song.album}</p>
+                <p>Release Year: ${song.release_year}</p>
+                <button onclick="viewSong(${song.id})">View Details</button>
+            `;
+            container.appendChild(card);
+        });
+    } catch (err) {
+        container.innerHTML = "<p>Error loading songs. Please try again.</p>";
+        console.error(err);
+    }
+}
+
+// Attach globally
+window.viewSong = function(id) {
+    localStorage.setItem("songId", id);
+    window.location.href = "song-detail.html"; // adjust if your detail page name differs
+}
+
+loadSongs();
+</script>
+
+</body>
+</html>
